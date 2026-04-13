@@ -1,54 +1,90 @@
-from service import crear_registro, listar_registros
+from service import new_register, list_records, search_record, update_record, delete_record
+
+
+def separador(titulo):
+    print(f"\n{'─'*55}")
+    print(f"  {titulo}")
+    print(f"{'─'*55}")
 
 
 def main():
     print("=" * 55)
-    print("  MÓDULO 2 — Persistencia en archivos JSON")
+    print("  MÓDULO 3 — CRUD completo con persistencia")
     print("=" * 55)
 
-    # ── Al arrancar, service.py ya cargó los datos del archivo ──────────────
-    print("\n[0] Estado inicial (datos cargados desde archivo):")
-    listar_registros()
-
-    # ── Crear registros nuevos ───────────────────────────────────────────────
-    print("\n[1] Creando registros nuevos...")
+    # ── C: CREATE ─────────────────────────────────────────────
+    separador("C — Crear registros")
     try:
-        crear_registro(1, "Ana García",    "ana@gmail.com",    25)
-        crear_registro(2, "Luis Martínez", "luis@hotmail.com", 30)
-        crear_registro(3, "Sofía Torres",  "sofia@yahoo.com",  22)
+        new_register(1, "Ana García",    "ana@gmail.com",     25)
+        new_register(2, "Luis Martínez", "luis@hotmail.com",  30)
+        new_register(3, "Sofía Torres",  "sofia@yahoo.com",   22)
+        new_register(4, "Carlos Ruiz",   "carlos@gmail.com",  35)
+        new_register(5, "María López",   "maria@outlook.com", 28)
     except ValueError as e:
-        print(f"  (Ya existían de una sesión anterior: {e})")
+        print(f"  (Registros ya existían de sesión anterior: {e})")
 
-    # ── Listar todo ──────────────────────────────────────────────────────────
-    print("\n[2] Listando todos los registros:")
-    listar_registros()
+    # ── R: LIST ordenado por nombre ───────────────────────────
+    separador("R — Listar ordenado por nombre (lambda)")
+    list_records(ordenar_por="nombre")
 
-    # ── Probar ID duplicado ──────────────────────────────────────────────────
-    print("\n[3] Intentando ID duplicado (ID=1)...")
+    # ── R: LIST ordenado por edad ─────────────────────────────
+    separador("R — Listar ordenado por edad (lambda)")
+    list_records(ordenar_por="edad")
+
+    # ── R: SEARCH por nombre ──────────────────────────────────
+    separador("R — Buscar por nombre (list comprehension)")
+    search_record("nombre", "García")
+
+    # ── R: SEARCH por email parcial ───────────────────────────
+    separador("R — Buscar por email (list comprehension)")
+    search_record("email", "gmail")
+
+    # ── R: SEARCH por ID ──────────────────────────────────────
+    separador("R — Buscar por ID exacto")
+    search_record("id", 3)
+
+    # ── R: SEARCH sin resultados ──────────────────────────────
+    separador("R — Buscar algo que no existe")
+    search_record("nombre", "Pepito")
+
+    # ── U: UPDATE un campo ────────────────────────────────────
+    separador("U — Actualizar solo el email del ID=2")
     try:
-        crear_registro(1, "Otro Nombre", "otro@mail.com", 40)
+        update_record(2, email="luis.nuevo@gmail.com")
+    except ValueError as e:
+        print(f"✗ Error: {e}")
+
+    # ── U: UPDATE varios campos ───────────────────────────────
+    separador("U — Actualizar nombre y edad del ID=4")
+    try:
+        update_record(4, nombre="Carlos Alberto Ruiz", edad=36)
+    except ValueError as e:
+        print(f"✗ Error: {e}")
+
+    # ── U: UPDATE ID que no existe ────────────────────────────
+    separador("U — Intentar actualizar ID inexistente")
+    try:
+        update_record(99, nombre="Nadie")
     except ValueError as e:
         print(f"✗ Error esperado: {e}")
 
-    # ── Probar archivo dañado ────────────────────────────────────────────────
-    print("\n[4] Simulando archivo dañado...")
-    import os
-    from file import RUTA_ARCHIVO, load_data, save_data
-    from service import registros
-    os.makedirs("data", exist_ok=True)
-    with open(RUTA_ARCHIVO, "w") as f:
-        f.write("esto no es json valido {{{{")
+    # ── D: DELETE ─────────────────────────────────────────────
+    separador("D — Eliminar el registro con ID=5")
+    try:
+        delete_record(5)
+    except ValueError as e:
+        print(f"✗ Error: {e}")
 
-    resultado = load_data()
-    print(f"  load_data() con archivo dañado retornó: {resultado} (lista vacía, programa no se cayó)")
+    # ── D: DELETE ID que no existe ────────────────────────────
+    separador("D — Intentar eliminar ID inexistente")
+    try:
+        delete_record(99)
+    except ValueError as e:
+        print(f"✗ Error esperado: {e}")
 
-    save_data(registros)
-    print("  Archivo restaurado correctamente.")
-
-    # ── Estado final ─────────────────────────────────────────────────────────
-    print("\n[5] Estado final (lo que quedó guardado en disco):")
-    listar_registros()
-    print("\n  Cierra el programa y vuélvelo a correr — los datos seguirán ahí.")
+    # ── Estado final ──────────────────────────────────────────
+    separador("Estado final en memoria y en disco")
+    list_records()
 
 
 if __name__ == "__main__":
