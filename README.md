@@ -1,31 +1,44 @@
-## 📘 Título y Descripción: 
-Nombre del proyecto y una breve explicación de qué hace y por qué es útil.
+# Sistema de Registros — Python
 
-## 🗂️ Estructura del proyecto:
-```bash
-gestion-info/
-├─ README.md                         
-├─ requirements.txt
-├─ .gitignore
-├─ data/
-│  └─ records.json                  # o registros.csv / registros.txt
-└─ src/
-      ├─ main.py                    # punto de entrada
-      ├─ menu.py                    # interfaz de consola (UI)
-      ├─ service.py                 # lógica (CRUD)
-      ├─ file.py                    # persistencia (leer/guardar)
-      ├─ validate.py                # validaciones y helpers
-      └─ integration.py             # faker / pandas / requests
+Proyecto modular de gestión de registros con CRUD completo, persistencia en JSON y menú interactivo en consola.
+
+## Requisitos
+
+- Python 3.8 o superior
+- pip
+
+## Instalación de dependencias
+
+Abre una terminal en la carpeta del proyecto y ejecuta:
+
+```
+pip install -r requirements.txt
 ```
 
-## ▶️ Instalación: 
-Pasos claros para configurar el entorno y ejecutar el proyecto.
+## Cómo correr el programa
 
-## Uso: 
-Ejemplos de cómo utilizar la aplicación o biblioteca.
+```
+python main.py
+```
 
-## Créditos/Autores: 
-Jerson Jesús Vega Naranjo-Ficha:3406211
+## Estructura del proyecto
 
-## Licencia: 
-Información sobre el uso permitido del código.
+```
+mi_proyecto/
+├── validate.py       # Validaciones de campos
+├── file.py           # Lectura y escritura del archivo JSON
+├── service.py        # Lógica CRUD completa
+├── integration.py    # Faker + *args/**kwargs
+├── menu.py           # Menú interactivo con colorama
+├── main.py           # Punto de entrada
+├── requirements.txt  # Dependencias
+└── data/
+    └── registros.json  # Base de datos (se crea automáticamente)
+```
+
+## Dependencias
+
+| Librería   | Uso |
+|------------|-----|
+| colorama   | Colores en la consola |
+| faker      | Generación de registros falsos |

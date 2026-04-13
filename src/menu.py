@@ -1,37 +1,29 @@
 from colorama import init, Fore, Style
 from service import new_register, list_records, search_record, update_record, delete_record
+from integration import generar_registros_falsos
 
-# init(autoreset=True) hace que el color se resetee automáticamente
-# después de cada print, sin tener que escribir Style.RESET_ALL manualmente.
 init(autoreset=True)
 
 
 # ── Helpers de color ──────────────────────────────────────────────────────────
 
 def ok(texto):
-    """Imprime un mensaje de éxito en verde."""
     print(Fore.GREEN + texto)
 
 def error(texto):
-    """Imprime un mensaje de error en rojo."""
     print(Fore.RED + texto)
 
 def info(texto):
-    """Imprime información secundaria en cyan."""
     print(Fore.CYAN + texto)
 
 def titulo(texto):
-    """Imprime un título en amarillo."""
     print(Fore.YELLOW + Style.BRIGHT + texto)
 
 
-# ── Funciones de cada opción del menú ────────────────────────────────────────
+# ── Helpers de input ──────────────────────────────────────────────────────────
 
 def _pedir_entero(mensaje):
-    """
-    Pide un entero al usuario con try-except.
-    Si escribe letras u otra cosa que no sea número, muestra error y retorna None.
-    """
+    """Pide un entero. Si el usuario escribe letras retorna None en vez de caerse."""
     try:
         return int(input(Fore.WHITE + mensaje))
     except ValueError:
@@ -39,18 +31,18 @@ def _pedir_entero(mensaje):
         return None
 
 
+# ── Opciones del menú ─────────────────────────────────────────────────────────
+
 def _opcion_crear():
     titulo("\n  [ CREAR REGISTRO ]")
     id_r = _pedir_entero("  ID (número entero): ")
     if id_r is None:
         return
-
     nombre = input(Fore.WHITE + "  Nombre: ").strip()
     email  = input(Fore.WHITE + "  Email: ").strip()
     edad   = _pedir_entero("  Edad: ")
     if edad is None:
         return
-
     try:
         new_register(id_r, nombre, email, edad)
         ok(f"  Registro {id_r} creado correctamente.")
@@ -62,35 +54,27 @@ def _opcion_listar():
     titulo("\n  [ LISTAR REGISTROS ]")
     info("  Ordenar por: (1) ID  (2) Nombre  (3) Edad")
     opcion = _pedir_entero("  Elige una opción: ")
-
     campo_map = {1: "id", 2: "nombre", 3: "edad"}
-    campo = campo_map.get(opcion, "id")
-
     if opcion not in campo_map:
         error("  Opción inválida. Se ordenará por ID.")
-
-    list_records(ordenar_por=campo)
+    list_records(ordenar_por=campo_map.get(opcion, "id"))
 
 
 def _opcion_buscar():
     titulo("\n  [ BUSCAR REGISTRO ]")
     info("  Buscar por: (1) ID  (2) Nombre  (3) Email")
     opcion = _pedir_entero("  Elige una opción: ")
-
     if opcion == 1:
         id_r = _pedir_entero("  ID a buscar: ")
         if id_r is None:
             return
         search_record("id", id_r)
-
     elif opcion == 2:
         nombre = input(Fore.WHITE + "  Nombre (puede ser parcial): ").strip()
         search_record("nombre", nombre)
-
     elif opcion == 3:
         email = input(Fore.WHITE + "  Email (puede ser parcial): ").strip()
         search_record("email", email)
-
     else:
         error("  Opción inválida.")
 
@@ -100,12 +84,9 @@ def _opcion_editar():
     id_r = _pedir_entero("  ID del registro a editar: ")
     if id_r is None:
         return
-
     info("  Deja en blanco los campos que NO quieras cambiar.")
     nombre = input(Fore.WHITE + "  Nuevo nombre (Enter para omitir): ").strip() or None
     email  = input(Fore.WHITE + "  Nuevo email  (Enter para omitir): ").strip() or None
-
-    # La edad necesita conversión especial: puede ser None o entero
     edad_str = input(Fore.WHITE + "  Nueva edad   (Enter para omitir): ").strip()
     if edad_str:
         try:
@@ -115,7 +96,6 @@ def _opcion_editar():
             return
     else:
         edad = None
-
     try:
         update_record(id_r, nombre=nombre, email=email, edad=edad)
         ok("  Registro actualizado correctamente.")
@@ -128,13 +108,10 @@ def _opcion_eliminar():
     id_r = _pedir_entero("  ID del registro a eliminar: ")
     if id_r is None:
         return
-
-    # Confirmación antes de borrar — buena práctica en cualquier sistema
     confirmar = input(Fore.RED + f"  ¿Seguro que deseas eliminar el ID {id_r}? (s/n): ").strip().lower()
     if confirmar != "s":
         info("  Eliminación cancelada.")
         return
-
     try:
         delete_record(id_r)
         ok(f"  Registro {id_r} eliminado correctamente.")
@@ -142,10 +119,30 @@ def _opcion_eliminar():
         error(f"  Error: {e}")
 
 
+def _opcion_generar_falsos():
+    """Opción nueva del módulo 5 — genera registros falsos con Faker."""
+    titulo("\n  [ GENERAR REGISTROS FALSOS ]")
+    info("  ¿Cuántos registros quieres generar? (por defecto 10)")
+    cantidad_str = input(Fore.WHITE + "  Cantidad (Enter para usar 10): ").strip()
+
+    if cantidad_str:
+        try:
+            cantidad = int(cantidad_str)
+            if cantidad <= 0:
+                raise ValueError()
+        except ValueError:
+            error("  Cantidad inválida. Se usará 10 por defecto.")
+            cantidad = 10
+    else:
+        cantidad = 10
+
+    creados = generar_registros_falsos(cantidad)
+    ok(f"\n  Se generaron {creados} registros y quedaron guardados en data/registros.json")
+
+
 # ── Menú principal ────────────────────────────────────────────────────────────
 
 def mostrar_menu():
-    """Imprime las opciones del menú con colores."""
     titulo("\n  ╔══════════════════════════════════╗")
     titulo("  ║     SISTEMA DE REGISTROS         ║")
     titulo("  ╚══════════════════════════════════╝")
@@ -154,39 +151,34 @@ def mostrar_menu():
     print(Fore.CYAN  + "  3." + Fore.WHITE + " Buscar registro")
     print(Fore.CYAN  + "  4." + Fore.WHITE + " Editar registro")
     print(Fore.CYAN  + "  5." + Fore.WHITE + " Eliminar registro")
-    print(Fore.RED   + "  6." + Fore.WHITE + " Salir")
+    print(Fore.GREEN + "  6." + Fore.WHITE + " Generar registros falsos (Faker)")
+    print(Fore.RED   + "  7." + Fore.WHITE + " Salir")
     print()
 
 
 def ejecutar_menu():
-    """
-    Bucle principal del menú.
-    Se repite indefinidamente con while True hasta que el usuario elija Salir.
-    El try-except externo captura cualquier error inesperado para no romper el menú.
-    """
     opciones = {
         1: _opcion_crear,
         2: _opcion_listar,
         3: _opcion_buscar,
         4: _opcion_editar,
         5: _opcion_eliminar,
+        6: _opcion_generar_falsos,
     }
 
     while True:
         mostrar_menu()
-
-        # try-except: si el usuario escribe letras, no se cae el programa
         try:
             opcion = int(input(Fore.YELLOW + "  Selecciona una opción: "))
         except ValueError:
-            error("  Error: ingresa un número del 1 al 6.")
-            continue  # Vuelve al inicio del while sin ejecutar nada más
+            error("  Error: ingresa un número del 1 al 7.")
+            continue
 
-        if opcion == 6:
+        if opcion == 7:
             titulo("\n  Hasta luego. Datos guardados en data/registros.json")
-            break  # Sale del while True
+            break
 
         if opcion in opciones:
-            opciones[opcion]()  # Ejecuta la función correspondiente
+            opciones[opcion]()
         else:
-            error("  Opción inválida. Elige entre 1 y 6.")
+            error("  Opción inválida. Elige entre 1 y 7.")
