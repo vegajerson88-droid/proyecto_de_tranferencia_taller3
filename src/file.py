@@ -1,69 +1,71 @@
+"""
+file.py — Persistencia de datos en archivo JSON.
+
+Responsabilidad única: leer y escribir el archivo de datos.
+No contiene lógica de negocio ni validaciones.
+"""
+
 import json
 import os
+from typing import List
 
-# Ruta donde se guarda el archivo de datos.
-# La carpeta "data/" se crea automáticamente si no existe.
-RUTA_ARCHIVO = os.path.join("data", "registros.json")
+RUTA_ARCHIVO: str = os.path.join("data", "registros.json")
 
 
-def _asegurar_carpeta():
-    """Crea la carpeta 'data/' si todavía no existe."""
+def _asegurar_carpeta() -> None:
+    """Crea la carpeta 'data/' si no existe todavía."""
     os.makedirs("data", exist_ok=True)
 
 
-def load_data():
+def load_data() -> List[dict]:
     """
     Carga los registros desde el archivo JSON.
 
-    Casos que maneja con try-except:
-      - Archivo no existe  → retorna lista vacía (programa arranca limpio).
-      - Archivo dañado     → muestra mensaje de advertencia, retorna lista vacía.
-      - Error de lectura   → muestra el error, retorna lista vacía.
+    Maneja tres casos de error sin detener el programa:
+        - Archivo inexistente → retorna lista vacía (inicio limpio).
+        - JSON dañado         → avisa y retorna lista vacía.
+        - Error de sistema    → avisa y retorna lista vacía.
 
-    Retorna: lista de diccionarios (los registros guardados).
+    Returns:
+        Lista de diccionarios con los registros guardados.
     """
-    # Si el archivo no existe, no es un error: simplemente no hay datos aún.
     if not os.path.exists(RUTA_ARCHIVO):
-        print("[file.py] Archivo no encontrado. Se iniciará con lista vacía.")
+        print("[file] Archivo no encontrado. Iniciando con lista vacía.")
         return []
 
     try:
         with open(RUTA_ARCHIVO, "r", encoding="utf-8") as f:
-            datos = json.load(f)
-        print(f"[file.py] Datos cargados correctamente ({len(datos)} registro/s).")
+            datos: List[dict] = json.load(f)
+        print(f"[file] {len(datos)} registro(s) cargado(s).")
         return datos
 
     except json.JSONDecodeError:
-        # El archivo existe pero su contenido no es JSON válido (está dañado).
-        print("[file.py] ADVERTENCIA: el archivo está dañado o tiene formato inválido.")
-        print("[file.py] Se iniciará con lista vacía para no perder más datos.")
+        print("[file] ADVERTENCIA: archivo dañado. Iniciando con lista vacía.")
         return []
 
     except OSError as e:
-        # Error de permisos u otro problema del sistema operativo.
-        print(f"[file.py] ERROR al leer el archivo: {e}")
+        print(f"[file] ERROR al leer el archivo: {e}")
         return []
 
 
-def save_data(data):
+def save_data(data: List[dict]) -> None:
     """
-    Guarda la lista de registros en el archivo JSON.
+    Guarda la lista completa de registros en el archivo JSON.
 
-    Parámetro:
-      data (list): lista de diccionarios a guardar.
+    Sobreescribe el archivo en cada llamada (fuente de verdad única).
+    ensure_ascii=False preserva tildes y ñ. indent=2 para legibilidad.
 
-    Casos que maneja con try-except:
-      - Error de escritura / permisos → muestra el error sin detener el programa.
+    Args:
+        data: Lista de diccionarios a persistir.
 
-    indent=2 hace que el JSON sea legible cuando abres el archivo manualmente.
-    ensure_ascii=False preserva tildes y ñ correctamente.
+    Raises:
+        No lanza excepciones — los errores de escritura se muestran en consola.
     """
     _asegurar_carpeta()
-
     try:
         with open(RUTA_ARCHIVO, "w", encoding="utf-8") as f:
             json.dump(data, f, indent=2, ensure_ascii=False)
-        print(f"[file.py] Datos guardados correctamente ({len(data)} registro/s).")
+        print(f"[file] {len(data)} registro(s) guardado(s).")
 
     except OSError as e:
-        print(f"[file.py] ERROR al guardar el archivo: {e}")
+        print(f"[file] ERROR al guardar el archivo: {e}")

@@ -1,2 +1,6 @@
+
+Copiar
+
 colorama==0.4.6
 faker==37.1.0
+pytest
